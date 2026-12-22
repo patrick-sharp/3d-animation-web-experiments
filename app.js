@@ -1,25 +1,46 @@
+TABS = {
+  0: {
+    type: "twoDimensional",
+    name: "Gear train",
+    fn: drawGearTrain,
+  },
+  1: {
+    type: "twoDimensional",
+    name: "Nautilus gears",
+    fn: drawNautilus,
+  },
+  2: gyroidResonance,
+  3: quantumNebula,
+};
+
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
-  if (!paused) drive += dt * 1.5 * document.getElementById('speed').value;
+  if (!paused) drive += dt * 1.5 * document.getElementById("speed").value;
   ctx.clearRect(0, 0, innerWidth, innerHeight);
   ctx.lineWidth = 1;
-  switch (tab) {
-    case 0: {
-      mesh();
-      gears.forEach(drawGear);
-      break
-    }
-    case 1: {
-      drawNautilus();
-      break
-    }
-    case 2: {
-      moduleDraw();
-      break
-    }
-    default: throw new Error(`${tab} is not a valid tab`)
+  if (!TABS[tab]) {
+    throw new Error(`${tab} is not a valid tab`);
   }
+  const twoDimensionalCanvas = document.getElementById("c");
+  const gpuCanvas = document.getElementById("gpuCanvas");
+  switch (TABS[tab].type) {
+    case "twoDimensional": {
+      twoDimensionalCanvas.hidden = false;
+      gpuCanvas.hidden = true;
+      break;
+    }
+    case "nullGraph": {
+      twoDimensionalCanvas.hidden = true;
+      gpuCanvas.hidden = false;
+      break;
+    }
+    default: {
+      throw new Error(`${TABS[tab].type} is not a valid tab type`);
+    }
+  }
+
+  TABS[tab].fn();
   requestAnimationFrame(frame);
 }
 
@@ -30,32 +51,46 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-const tabs = document.querySelectorAll('[data-tab]');
-tabs.forEach(b => b.onclick = () => {
-  tab = Number(b.dataset.tab);
-  drive = 0;
-  tabs.forEach(t => t.setAttribute('aria-pressed', t === b));
+const tabs = document.querySelectorAll("[data-tab]");
+tabs.forEach((b) => {
+  b.onclick = () => {
+    tab = Number(b.dataset.tab);
+    drive = 0;
+    tabs.forEach((t) => {
+      t.setAttribute("aria-pressed", t === b);
+    });
+  };
 });
 
-const button = document.getElementById('pause');
-const label = () => button.textContent = paused ? 'Play' : 'Pause';
-button.onclick = () => { paused = !paused; label(); };
+const button = document.getElementById("pause");
+const label = () => (button.textContent = paused ? "Play" : "Pause");
+button.onclick = () => {
+  paused = !paused;
+  label();
+};
 
 let drag = null;
-canvas.onpointerdown = e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
-canvas.onpointerup = canvas.onpointercancel = () => drag = null;
-canvas.onpointermove = e => {
+canvas.onpointerdown = (e) => {
+  drag = [e.clientX, e.clientY];
+  canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointerup = canvas.onpointercancel = () => (drag = null);
+canvas.onpointermove = (e) => {
   if (!drag) return;
   yaw += (e.clientX - drag[0]) * 0.008;
   pitch = Math.max(-1.5, Math.min(1.5, pitch - (e.clientY - drag[1]) * 0.008));
   drag = [e.clientX, e.clientY];
 };
-canvas.addEventListener('wheel', e => {
-  e.preventDefault();
-  zoom = Math.max(0.4, Math.min(4, zoom * Math.exp(-e.deltaY * 0.001)));
-}, { passive: false });
+canvas.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    zoom = Math.max(0.4, Math.min(4, zoom * Math.exp(-e.deltaY * 0.001)));
+  },
+  { passive: false },
+);
 
-addEventListener('resize', resize);
+addEventListener("resize", resize);
 resize();
 label();
 requestAnimationFrame(frame);

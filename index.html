@@ -7,10 +7,12 @@
 <link href="style.css" rel="stylesheet" />
 </head>
 <body>
+<div id="error"></div>
 <nav>
   <button data-tab="0" aria-pressed="true">Fibonacci tooth counts</button>
   <button data-tab="1" aria-pressed="false">Nautilus gears</button>
   <button data-tab="2" aria-pressed="false">Gyroid resonance</button>
+  <button data-tab="3" aria-pressed="false">Quantum Nebula</button>
 </nav>
 <canvas id="c" aria-label="Rotating wireframe of meshing gears"></canvas>
 <canvas id="gpuCanvas" hidden aria-label="GPU particle simulation"></canvas>
@@ -20,9 +22,11 @@
   <span>Drag to rotate, scroll to zoom</span>
 </div>
 <script src="shared.js"></script>
-<script src="fibonacci.js"></script>
-<script src="nautilus.js"></script>
-<script src="loader.js"></script>
+<script src="error.js"></script>
+<script src="tabs/fibonacci.js"></script>
+<script src="tabs/nautilus.js"></script>
+<script src="tabs/gyroid-resonance-loader.js"></script>
+<script src="tabs/quantum-nebula-loader.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
