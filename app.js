@@ -32,15 +32,18 @@ function frame(now) {
   }
   const twoDimensionalCanvas = document.getElementById("c");
   const gpuCanvas = document.getElementById("gpuCanvas");
+  const panel = document.getElementById("panel");
   switch (TABS[tab].type) {
     case "twoDimensional": {
       twoDimensionalCanvas.hidden = false;
       gpuCanvas.hidden = true;
+      panel.hidden = false;
       break;
     }
     case "nullGraph": {
       twoDimensionalCanvas.hidden = true;
       gpuCanvas.hidden = false;
+      panel.hidden = true;
       break;
     }
     default: {
