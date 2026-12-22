@@ -2,5 +2,25 @@
   "formatter": {
     "indentStyle": "space",
     "indentWidth": 2
+  },
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUnusedVariables": {
+          "level": "on",
+          "options": {
+            "ignore": {
+              "*": ["ignored"],
+              "function": ["*"]
+            }
+          }
+        }
+      },
+      "suspicious": {
+        "useIterableCallbackReturn": {
+          "level": "off"
+        }
+      }
+    }
   }
 }

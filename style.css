@@ -56,12 +56,15 @@ button {
   padding: 6px 14px;
   cursor: pointer;
 }
+
 #error {
   position: fixed;
-  top: 20px;
-  left: 20px;
+  padding: 20px;
+  bottom: 0px;
+  right: 0px;
   color: #ff7777;
   font: 13px monospace;
   white-space: pre-wrap;
   max-width: 90vw;
+  background-color: rgba(255, 0, 0, 0.5);
 }

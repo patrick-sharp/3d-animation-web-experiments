@@ -1,4 +1,4 @@
-TABS = {
+const TABS = {
   0: {
     type: "twoDimensional",
     name: "Gear train",
@@ -12,6 +12,14 @@ TABS = {
   2: gyroidResonance,
   3: quantumNebula,
 };
+
+// kind of a hack but w/e
+let frameId = 0;
+
+// request animation frame only if one isn't already requested
+function schedule() {
+  if (!frameId) frameId = requestAnimationFrame(frame);
+}
 
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
@@ -40,6 +48,13 @@ function frame(now) {
     }
   }
 
+  const {fn, name} = TABS[tab]
+  if (!fn) {
+    const msg = `No draw function for tab ${tab} named "${name}"`
+    setErrorBanner(msg)
+    frameId = 0; // so that clicking a new tab will reset properly.
+    return
+  }
   TABS[tab].fn();
   requestAnimationFrame(frame);
 }
@@ -59,6 +74,9 @@ tabs.forEach((b) => {
     tabs.forEach((t) => {
       t.setAttribute("aria-pressed", t === b);
     });
+    hideErrorBanner();
+    // allows recovery from errors while being idempotent
+    schedule();
   };
 });
 

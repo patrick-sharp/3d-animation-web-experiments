@@ -15,5 +15,6 @@ if (location.protocol === "file:") {
     })
     .catch((err) => {
       console.error(err);
+      setErrorBanner(err);
     });
 }
