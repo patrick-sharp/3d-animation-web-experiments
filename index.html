@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fibonacci gears</title>
+<link href="style.css" rel="stylesheet" />
+</head>
+<body>
+<nav>
+  <button data-tab="0" aria-pressed="true">Fibonacci tooth counts</button>
+  <button data-tab="1" aria-pressed="false">Nautilus gears</button>
+  <button data-tab="2" aria-pressed="false">Gyroid resonance</button>
+</nav>
+<canvas id="c" aria-label="Rotating wireframe of meshing gears"></canvas>
+<canvas id="gpuCanvas" hidden aria-label="GPU particle simulation"></canvas>
+<div class="panel">
+  <button id="pause">Pause</button>
+  <label>Speed <input id="speed" type="range" min="0" max="3" step="0.1" value="1"></label>
+  <span>Drag to rotate, scroll to zoom</span>
+</div>
+<script src="shared.js"></script>
+<script src="fibonacci.js"></script>
+<script src="nautilus.js"></script>
+<script src="loader.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
