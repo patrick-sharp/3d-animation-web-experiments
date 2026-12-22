@@ -221,7 +221,6 @@ async function main() {
 
 let started = false;
 export async function draw() {
-  console.log(started);
   if (!started) {
     main();
     started = true;
