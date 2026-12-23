@@ -11,6 +11,10 @@ sh start.sh
 
 Then navigate to localhost:8000
 
+If you'r changing the wgsl shaders, make sure to "disable cache" in
+the network tab of your browser. Otherwise the existing shader code
+will be cached and you won't see your change.
+
 Credit:
 Many of these examples are from NullGraph
 https://null-graph.web.app/

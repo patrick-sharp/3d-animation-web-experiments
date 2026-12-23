@@ -15,8 +15,23 @@ const uiState = {
 };
 
 async function setupGyroidResonance(engine, camera, getState) {
-  const MAX_INSTANCES = 150000;
-  const STRIDE = 14;
+  const MAX_INSTANCES = 150000; // number of particles in the simulation.
+  const STRIDE = 14; // number of floats associated with each particle.
+  // the layout of the floats for each particle is:
+  //  0: unused
+  //  1: position x
+  //  2: position y
+  //  3: position z
+  //  4: velocity x
+  //  5: velocity y
+  //  6: velocity z
+  //  7: unused
+  //  8: unused
+  //  9: unused
+  // 10: unused
+  // 11: color r
+  // 12: color g
+  // 13: color b
 
   // Load original WGSL shaders
   const shaderFiles = [
@@ -162,6 +177,8 @@ async function setupGyroidResonance(engine, camera, getState) {
 
   // Initialize particle positions
   function initializeGyroid() {
+    // each particle is represented by 14 floating point numbers.
+    // MAX_INSTANCES is the number of particles.
     const initialData = new Float32Array(MAX_INSTANCES * STRIDE);
 
     for (let i = 0; i < MAX_INSTANCES; i++) {
@@ -222,8 +239,6 @@ async function setupGyroidResonance(engine, camera, getState) {
       const ui = getState();
 
       camera.bufferData[19] = simTime;
-      camera.bufferData[16] = mouseX;
-      camera.bufferData[17] = mouseY;
 
       // Update colors
       paramsData[0] = ui.coreColor[0];
@@ -252,6 +267,9 @@ async function setupGyroidResonance(engine, camera, getState) {
     },
 
     // Animated orbit camera
+    // camera starts at 0, 40, 160
+    // camera rotates in a circle around the origin every 2 * pi / 0.15 = 41.89 time units.
+    // time units pass at 0.3 per second, so 41.89 time units is 139.63 seconds
     cameraUpdate(cam, time) {
       const eye = [
         Math.sin(time * 0.15) * 160,
@@ -259,7 +277,10 @@ async function setupGyroidResonance(engine, camera, getState) {
         Math.cos(time * 0.15) * 160,
       ];
 
+      // camera always looks at the origin
       cam.updateView(eye, [0, 0, 0]);
+      camera.bufferData[16] = mouseX;
+      camera.bufferData[17] = mouseY;
     },
 
     destroy() {
@@ -292,6 +313,17 @@ async function main() {
   const camera = new Camera(75, canvas.width / canvas.height, 0.1, 1000.0);
 
   const demo = await setupGyroidResonance(engine, camera, () => uiState);
+
+  window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    engine.resize(canvas.width, canvas.height);
+
+    // Copy in a projection with the new proportions
+    const fresh = new Camera(75, canvas.width / canvas.height, 0.1, 1000.0);
+    camera.projectionMatrix.set(fresh.projectionMatrix);
+  });
 
   // Animation loop
   let simTime = 0;

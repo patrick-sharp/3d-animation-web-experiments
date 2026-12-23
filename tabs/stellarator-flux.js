@@ -152,8 +152,6 @@ export async function setupStellaratorFlux(engine, camera, getState) {
   return {
     update: (simTime) => {
       camera.bufferData[19] = simTime;
-      camera.bufferData[16] = mouseX;
-      camera.bufferData[17] = mouseY;
 
       postProcessTimeData[0] = simTime;
       engine.updateBatchData(postBatch, postProcessTimeData, 1);
@@ -166,6 +164,8 @@ export async function setupStellaratorFlux(engine, camera, getState) {
         Math.cos(time * 0.015) * 160,
       ];
       cam.updateView(eye, [0, 0, 0]);
+      camera.bufferData[16] = mouseX;
+      camera.bufferData[17] = mouseY;
     },
     destroy: () => {
       window.removeEventListener("mousemove", onMouseMove);
