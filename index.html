@@ -14,8 +14,9 @@
   <button type="button" data-tab="2" aria-pressed="false">Gyroid resonance</button>
   <button type="button" data-tab="3" aria-pressed="false">Quantum Nebula</button>
 </nav>
-<canvas id="c" aria-label="Rotating wireframe of meshing gears"></canvas>
-<canvas id="gpuCanvas" hidden aria-label="GPU particle simulation"></canvas>
+<div id="canvas-container">
+  <canvas id="canvas"></canvas>
+</div>
 <div id="panel", class="panel">
   <button type="button", id="pause">Pause</button>
   <label>Speed <input id="speed" type="range" min="0" max="3" step="0.1" value="1"></label>

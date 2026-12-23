@@ -2,6 +2,7 @@ const gyroidResonance = {
   type: "nullGraph",
   name: "Gyroid resonance",
   fn: null,
+  frameId: null,
 };
 
 if (location.protocol === "file:") {

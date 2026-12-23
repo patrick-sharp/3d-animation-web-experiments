@@ -1,3 +1,9 @@
+const nautilusGears = {
+  type: "twoDimensional",
+  name: "Nautilus gears",
+  fn: () => requestAnimationFrame(drawNautilus),
+  frameId: null,
+};
 // Nautilus pair: two identical golden (logarithmic) spirals
 const K = Math.log((1 + Math.sqrt(5)) / 2) / (Math.PI / 2);
 const R0 = 4.5,
@@ -20,7 +26,14 @@ for (let i = 0; i <= 480; i++) {
   ]);
 }
 
-function drawNautilus() {
+function drawNautilus(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  if (!paused) drive += dt * 1.5 * document.getElementById("speed").value;
+
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  ctx.lineWidth = 1;
+
   const alpha = drive % TAU; // contact angle on the left gear
   const r = R0 * Math.exp(K * alpha);
   const beta = Math.log((D - r) / R0) / K; // matching angle on the right gear
@@ -53,4 +66,5 @@ function drawNautilus() {
       line([project(...p, -DEPTH / 2), project(...p, DEPTH / 2)]);
     ctx.globalAlpha = 1;
   });
+  nautilusGears.frameId = requestAnimationFrame(drawNautilus);
 }

@@ -179,11 +179,6 @@ async function main() {
     );
   }
 
-  const flatCanvas = document.getElementById("c");
-  const canvas = document.getElementById("gpuCanvas");
-  flatCanvas.hidden = true;
-  canvas.hidden = false;
-
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
@@ -213,16 +208,12 @@ async function main() {
     engine.updateCamera(camera);
     engine.render();
 
-    requestAnimationFrame(frame);
+    quantumNebula.frameId = requestAnimationFrame(frame);
   }
 
   frame();
 }
 
-let started = false;
 export async function draw() {
-  if (!started) {
-    main();
-    started = true;
-  }
+  main();
 }

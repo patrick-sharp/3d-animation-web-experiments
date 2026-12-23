@@ -1,3 +1,10 @@
+const gearTrain = {
+  type: "twoDimensional",
+  name: "Gear train",
+  fn: () => requestAnimationFrame(drawGearTrain),
+  frameId: null,
+};
+
 const teeth = [8, 13, 21, 34, 55];
 const turns = [0, 90, 180, 260].map((d) => (d * Math.PI) / 180); // spiral layout
 
@@ -82,7 +89,15 @@ function drawGear(g) {
   ctx.globalAlpha = 1;
 }
 
-function drawGearTrain() {
+function drawGearTrain(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  if (!paused) drive += dt * 1.5 * document.getElementById("speed").value;
+
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  ctx.lineWidth = 1;
+
   mesh();
   gears.forEach(drawGear);
+  gearTrain.frameId = requestAnimationFrame(drawGearTrain);
 }
