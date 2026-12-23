@@ -85,10 +85,10 @@
         halation *= 0.1;
 
         // 4. COMPOSITING & TONEMAPPING
-        //var finalColor = baseColor + godRays + halation;
+        var finalColor = baseColor + godRays + halation;
         // var finalColor = baseColor + halation;
         // var finalColor = baseColor;
-        var finalColor = godRays;
+        // var finalColor = godRays;
         // var finalColor = halation;
 
         // Subtle Vignette

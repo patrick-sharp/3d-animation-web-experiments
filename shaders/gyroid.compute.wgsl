@@ -1,85 +1,120 @@
- struct IndirectDrawArgs { indexCount: u32, instanceCount: atomic<u32>, firstIndex: u32, baseVertex: u32, firstInstance: u32 };
-    struct Camera { viewProj: mat4x4<f32>, eye: vec3<f32>, simTime: f32 };
+struct IndirectDrawArgs {
+  indexCount: u32,
+  instanceCount: atomic<u32>,
+  firstIndex: u32,
+  baseVertex: u32,
+  firstInstance: u32,
+};
 
-    // --- NEW: COLOR PARAMS STRUCT ---
-    struct GyroidParams {
-        coreColor: vec3<f32>,
-        _pad1: f32, // WGSL requires vec3 to align to 16 bytes (4 floats)
-        exciteColor: vec3<f32>,
-        _pad2: f32,
-        fractureColor: vec3<f32>,
-        _pad3: f32,
-    };
+struct Camera {
+  viewProj: mat4x4<f32>,
+  eye: vec3<f32>,
+  simTime: f32,
+};
 
-    @group(0) @binding(0) var<uniform> camera: Camera;
-    @group(0) @binding(1) var<storage, read_write> physicsState: array<f32>;
-    @group(0) @binding(2) var<storage, read_write> renderData: array<f32>;
-    @group(0) @binding(3) var<storage, read_write> drawArgs: IndirectDrawArgs;
+// --- NEW: COLOR PARAMS STRUCT ---
+struct GyroidParams {
+  coreColor: vec3<f32>,
+  _pad1: f32, // WGSL requires vec3 to align to 16 bytes (4 floats)
+  exciteColor: vec3<f32>,
+  _pad2: f32,
+  fractureColor: vec3<f32>,
+  _pad3: f32,
+};
 
-    // --- NEW: BIND THE PARAMS ---
-    @group(1) @binding(0) var<uniform> params: GyroidParams;
+@group(0) @binding(0) var<uniform> camera: Camera;
+@group(0) @binding(1) var<storage, read_write> physicsState: array<f32>;
+@group(0) @binding(2) var<storage, read_write> renderData: array<f32>;
+@group(0) @binding(3) var<storage, read_write> drawArgs: IndirectDrawArgs;
 
-   @compute @workgroup_size(64)
-    fn cs_main(@builtin(global_invocation_id) global_id: vec3<u32>) {
-        let idx = global_id.x;
-        if (idx >= 150000u) { return; }
+// --- NEW: BIND THE PARAMS ---
+@group(1) @binding(0) var<uniform> params: GyroidParams;
 
-        let time = camera.simTime * 0.4;
-        let base = idx * 14u;
+@compute @workgroup_size(64)
+fn cs_main(@builtin(global_invocation_id) global_id: vec3<u32>) {
+  let idx = global_id.x;
+  if (idx >= 150000u) { return; }
 
-        var pos = vec3<f32>(physicsState[base + 1u], physicsState[base + 2u], physicsState[base + 3u]);
-        var vel = vec3<f32>(physicsState[base + 4u], physicsState[base + 5u], physicsState[base + 6u]);
+  // since simTime proceeds at 0.3 per second, time in this shader proceeds at 0.3 * 0.4 = 0.12 units per second
+  let time = camera.simTime * 0.4;
+  let base = idx * 14u;
 
-        let scale = 0.12;
-        let p = pos * scale;
+  var pos = vec3<f32>(physicsState[base + 1u], physicsState[base + 2u], physicsState[base + 3u]);
+  var vel = vec3<f32>(physicsState[base + 4u], physicsState[base + 5u], physicsState[base + 6u]);
 
-        let t1 = p.x + time; let t2 = p.y - time*0.5; let t3 = p.z + time*0.8;
+  // scale of the gyroid pattern. The gyroid repeats very often, and since the particle field is
+  let scale = 0.12;
+  let p = pos * scale;
 
-        let dx = cos(t1)*cos(t2) - sin(t3)*sin(t1);
-        let dy = cos(t2)*cos(t3) - sin(t1)*sin(t2);
-        let dz = cos(t3)*cos(t1) - sin(t2)*sin(t3);
+  // since the gyroid equation applies force, this means that every particle
+  // is treated as if it has these x values.
+  // if you remember from algebra, operations on parameters like this before
+  // they are put into the equation look like they have the opposite effect.
+  // These translations appear to move the patterin the -x, +y, -z direction,
+  // so up, left, and away from the initial camera position. 
+  let t1 = p.x + time;
+  let t2 = p.y - time*0.5;
+  let t3 = p.z + time*0.8;
 
-        let gyroidForce = vec3<f32>(dx, dy, dz) * 60.0;
-        let curlForce = cross(gyroidForce, normalize(pos + vec3<f32>(0.1))) * 0.5;
+  // partial derivatives of the gyroid equation.
+  // gyroid equation is:
+  // g = sin(x)*cos(y) + sin(y)*cos(z) + sin(z)*cos(x)
+  // Normally, a gyroid surface is described by this equation:
+  // sin(x)*cos(y) + sin(y)*cos(z) + sin(z)*cos(x) = 0
+  // However, because we're just deriving it and adding force,
+  // the particles are drawn to the peaks of the gyroid equation, not to the surface.
+  let dx = cos(t1)*cos(t2) - sin(t3)*sin(t1);
+  let dy = cos(t2)*cos(t3) - sin(t1)*sin(t2);
+  let dz = cos(t3)*cos(t1) - sin(t2)*sin(t3);
 
-        let mouseWorld = vec3<f32>(camera.eye.x * 150.0, camera.eye.y * 150.0, 0.0);
-        let mouseDir = pos - mouseWorld;
-        let mouseDistSq = dot(mouseDir, mouseDir);
+  let gyroidForce = vec3<f32>(dx, dy, dz) * 60.0;
+  let curlForce = cross(gyroidForce, normalize(pos + vec3<f32>(0.1))) * 0.5;
 
-        let fractureForce = normalize(mouseDir) * (500000.0 / (mouseDistSq + 100.0));
+  // comment out the existing force definitions and uncomment this to make
+  // the particles move toward the surface, not the peaks
+  // let g = sin(t1)*cos(t2) + sin(t2)*cos(t3) + sin(t3)*cos(t1);
+  // let grad = vec3<f32>(dx, dy, dz);
+  // let gyroidForce = -grad * g * 120.0;
+  // let curlForce = cross(grad, normalize(pos + vec3<f32>(0.1))) * 30.0;
 
-        let dist = length(pos);
-        var boundsForce = vec3<f32>(0.0);
-        if (dist > 140.0) {
-            boundsForce = -normalize(pos) * pow(dist - 140.0, 1.5) * 2.0;
-        }
+  let mouseWorld = vec3<f32>(camera.eye.x * 150.0, camera.eye.y * 150.0, 0.0);
+  let mouseDir = pos - mouseWorld;
+  let mouseDistSq = dot(mouseDir, mouseDir);
 
-        let totalForce = gyroidForce + curlForce + fractureForce + boundsForce;
-        let dt = 0.016;
-        vel += totalForce * dt;
+  let fractureForce = normalize(mouseDir) * (500000.0 / (mouseDistSq + 100.0));
 
-        let speedLimit = 120.0;
-        if (length(vel) > speedLimit) { vel = normalize(vel) * speedLimit; }
+  let dist = length(pos);
+  var boundsForce = vec3<f32>(0.0);
+  if (dist > 140.0) {
+      boundsForce = -normalize(pos) * pow(dist - 140.0, 1.5) * 2.0;
+  }
 
-        vel *= 0.92;
-        pos += vel * dt;
+  let totalForce = gyroidForce + curlForce + fractureForce + boundsForce;
+  let dt = 0.016;
+  vel += totalForce * dt;
 
-        // --- NEW: USE THE DYNAMIC COLORS ---
-        let speed = length(vel);
+  let speedLimit = 120.0;
+  if (length(vel) > speedLimit) { vel = normalize(vel) * speedLimit; }
 
-        var finalColor = mix(params.coreColor, params.exciteColor, smoothstep(5.0, 40.0, speed));
+  vel *= 0.92;
+  pos += vel * dt;
 
-        let mouseInfluence = smoothstep(1500.0, 0.0, mouseDistSq);
-        finalColor = mix(finalColor, params.fractureColor, mouseInfluence);
+  // --- NEW: USE THE DYNAMIC COLORS ---
+  let speed = length(vel);
 
-        physicsState[base + 1u] = pos.x; physicsState[base + 2u] = pos.y; physicsState[base + 3u] = pos.z;
-        physicsState[base + 4u] = vel.x; physicsState[base + 5u] = vel.y; physicsState[base + 6u] = vel.z;
+  var finalColor = mix(params.coreColor, params.exciteColor, smoothstep(5.0, 40.0, speed));
 
-        let writeIdx = atomicAdd(&drawArgs.instanceCount, 1u);
-        let wBase = writeIdx * 14u;
+  let mouseInfluence = smoothstep(1500.0, 0.0, mouseDistSq);
+  finalColor = mix(finalColor, params.fractureColor, mouseInfluence);
 
-        for(var i = 0u; i < 7u; i = i + 1u) { renderData[wBase + i] = physicsState[base + i]; }
-        renderData[wBase + 11u] = finalColor.r;
-        renderData[wBase + 12u] = finalColor.g;
-        renderData[wBase + 13u] = finalColor.b;
-    }
+  physicsState[base + 1u] = pos.x; physicsState[base + 2u] = pos.y; physicsState[base + 3u] = pos.z;
+  physicsState[base + 4u] = vel.x; physicsState[base + 5u] = vel.y; physicsState[base + 6u] = vel.z;
+
+  let writeIdx = atomicAdd(&drawArgs.instanceCount, 1u);
+  let wBase = writeIdx * 14u;
+
+  for(var i = 0u; i < 7u; i = i + 1u) { renderData[wBase + i] = physicsState[base + i]; }
+  renderData[wBase + 11u] = finalColor.r;
+  renderData[wBase + 12u] = finalColor.g;
+  renderData[wBase + 13u] = finalColor.b;
+}
