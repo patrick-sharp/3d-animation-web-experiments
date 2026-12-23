@@ -3,6 +3,7 @@ const TABS = {
   1: nautilusGears,
   2: gyroidResonance,
   3: quantumNebula,
+  4: stellaratorFlux,
 };
 
 function initTab() {
