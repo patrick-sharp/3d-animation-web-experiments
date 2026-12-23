@@ -124,8 +124,6 @@ export async function setupIridescentLeviathan(engine, camera, getState) {
   return {
     update: (simTime) => {
       camera.bufferData[19] = simTime;
-      camera.bufferData[16] = mouseX;
-      camera.bufferData[17] = mouseY;
       postProcessTimeData[0] = simTime;
       engine.updateBatchData(postBatch, postProcessTimeData, 1);
     },
@@ -133,6 +131,8 @@ export async function setupIridescentLeviathan(engine, camera, getState) {
       // A steady, slow orbit to let the fluid motion shine
       const eye = [Math.sin(time * 0.1) * 120, 0, Math.cos(time * 0.1) * 120];
       cam.updateView(eye, [0, 0, 0]);
+      camera.bufferData[16] = mouseX;
+      camera.bufferData[17] = mouseY;
     },
     destroy: () => {
       window.removeEventListener("mousemove", onMouseMove);

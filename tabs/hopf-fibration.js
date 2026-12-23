@@ -132,8 +132,6 @@ export async function setupHopfFibration(engine, camera, getState) {
   return {
     update: (simTime) => {
       camera.bufferData[19] = 0.0;
-      camera.bufferData[16] = mouseX;
-      camera.bufferData[17] = mouseY;
 
       postProcessTimeData[0] = 0.0;
       engine.updateBatchData(postBatch, postProcessTimeData, 1);
@@ -142,6 +140,8 @@ export async function setupHopfFibration(engine, camera, getState) {
       // Keep the camera relatively still so we can appreciate the 4D folding
       const eye = [Math.sin(0.0) * 40, 30, Math.cos(0.0) * 40];
       cam.updateView(eye, [0, 0, 0]);
+      camera.bufferData[16] = mouseX;
+      camera.bufferData[17] = mouseY;
     },
     destroy: () => {
       window.removeEventListener("mousemove", onMouseMove);
