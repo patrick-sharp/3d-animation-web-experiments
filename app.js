@@ -6,6 +6,7 @@ const TABS = {
   4: stellaratorFlux,
   5: etherealGyroid,
   6: hopfFibration,
+  7: iridescentLeviathan,
 };
 
 function initTab() {
