@@ -66,7 +66,7 @@ export async function setupStellaratorFlux(engine, camera, getState) {
     targetFormat: "rgba16float",
     vertexLayouts: [
       {
-        arrayStride: 24,
+        arrayStride: 32, // StandardLayout is 32 stride
         attributes: [{ shaderLocation: 0, offset: 0, format: "float32x3" }],
       },
     ],

@@ -132,7 +132,7 @@ async function setupGyroidResonance(engine, camera, getState) {
 
     vertexLayouts: [
       {
-        arrayStride: 24, // StandardLayout is 32 stride
+        arrayStride: 32, // StandardLayout is 32 stride
         attributes: [
           {
             shaderLocation: 0,
