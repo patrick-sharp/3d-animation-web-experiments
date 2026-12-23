@@ -2,6 +2,7 @@ const stellaratorFlux = {
   type: "nullGraph",
   name: "Stellarator flux",
   fn: null, // populated later
+  frameId: null,
 };
 
 if (location.protocol === "file:") {

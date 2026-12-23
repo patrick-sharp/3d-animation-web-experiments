@@ -4,6 +4,7 @@ const TABS = {
   2: gyroidResonance,
   3: quantumNebula,
   4: stellaratorFlux,
+  5: etherealGyroid,
 };
 
 function initTab() {
